@@ -1,9 +1,43 @@
 /* Our Little Universe — accessible, dependency-free interactions. */
 (() => {
   const config = window.CONFIG || {};
+  const STORAGE_KEY = "our-little-universe-customization-v1";
+  const SHARE_FALLBACK_KEY = "our-little-universe-share-fallback-v1";
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const safeArray = value => Array.isArray(value) ? value : [];
+  function applyCustomizationData(saved) {
+    if (!saved || typeof saved !== "object") return false;
+    for (const key of ["senderName", "recipientName", "relationshipStartDate", "musicFile", "voiceNoteFile"]) {
+      if (typeof saved[key] === "string") config[key] = saved[key];
+    }
+    if (Array.isArray(saved.loveLetter)) config.loveLetter = saved.loveLetter.filter(item => typeof item === "string");
+    if (Array.isArray(saved.gallery)) config.gallery = saved.gallery.filter(item => item && typeof item === "object").map(item => ({ ...item }));
+    if (Array.isArray(saved.openWhenMessages)) config.openWhenMessages = saved.openWhenMessages.filter(item => item && typeof item === "object").map(item => ({ ...item }));
+    if (typeof saved.musicFile === "string") config.enableMusic = Boolean(saved.musicFile);
+    return true;
+  }
+  try {
+    applyCustomizationData(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"));
+  } catch { /* Storage may be unavailable in private or file-based browsing. */ }
+  let importedShare = false;
+  try {
+    const shareMatch = location.hash.match(/^#share=([A-Za-z0-9_-]+)$/);
+    const localShare = location.hash === "#share-local=1";
+    let shared = null;
+    if (shareMatch) {
+      const encoded = shareMatch[1].replace(/-/g, "+").replace(/_/g, "/");
+      const binary = atob(encoded + "=".repeat((4 - encoded.length % 4) % 4));
+      shared = JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, char => char.charCodeAt(0))));
+    } else if (localShare) {
+      shared = JSON.parse(localStorage.getItem(SHARE_FALLBACK_KEY) || "null");
+    }
+    if (shared?.version === 1 && applyCustomizationData(shared)) {
+      importedShare = true;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(shared)); } catch { /* The shared data still applies for this visit. */ }
+    }
+    if (shareMatch || localShare) history.replaceState(null, "", `${location.pathname}${location.search}`);
+  } catch { /* Invalid or unavailable share data falls back to local customization. */ }
   const params = new URLSearchParams(location.search);
   const occasion = params.get("type") === "birthday" ? "birthday" : "anniversary";
   let previousFocus = null;
@@ -37,6 +71,8 @@
     $("#heroBadge").textContent = greeting.badge || "A little world, just for you";
     $("#recipientName").textContent = config.recipientName || "Her Name";
     $("#senderName").textContent = config.senderName || "Your Name";
+    $("#entryRecipient").textContent = config.recipientName || "my favorite person";
+    $("#entrySender").textContent = config.senderName || "someone who loves you";
     $("#heroNickname").textContent = config.nickname || "my favorite person";
     $("#heroHeadline").textContent = greeting.headline || "you make ordinary days feel magical.";
     $("#heroHeadline").lang = "my";
@@ -44,11 +80,22 @@
     $("#heroMessage").lang = "my";
     const heroPhoto = $(".hero-photo-placeholder");
     if (config.heroImage) {
-      heroPhoto.style.backgroundImage = `url("${String(config.heroImage).replace(/["\\]/g, "")}"),linear-gradient(145deg,#e9e3f1,#e4eadf)`;
-      heroPhoto.classList.add("has-image");
-      heroPhoto.setAttribute("role", "img");
-      heroPhoto.setAttribute("aria-label", `Photo of ${config.recipientName || "a favorite person"}`);
-      heroPhoto.querySelectorAll("span,small").forEach(node => node.hidden = true);
+      const path = String(config.heroImage).replace(/["\\]/g, "");
+      const preview = new Image();
+      preview.onload = () => {
+        heroPhoto.style.backgroundImage = `url("${path}"),linear-gradient(145deg,#e9e3f1,#e4eadf)`;
+        heroPhoto.classList.add("has-image");
+        heroPhoto.setAttribute("role", "img");
+        heroPhoto.setAttribute("aria-label", `Photo of ${config.recipientName || "a favorite person"}`);
+        heroPhoto.querySelectorAll("span,small").forEach(node => node.hidden = true);
+      };
+      preview.onerror = () => {
+        heroPhoto.style.backgroundImage = "";
+        heroPhoto.classList.remove("has-image");
+        heroPhoto.removeAttribute("role"); heroPhoto.removeAttribute("aria-label");
+        heroPhoto.querySelectorAll("span,small").forEach(node => node.hidden = false);
+      };
+      preview.src = path;
     }
     installFonts();
     $("#footerBrand").textContent = config.projectName || "Our Little Universe";
@@ -59,9 +106,19 @@
   function imageBackground(target, path, tint = "lavender") {
     target.classList.add(`tint-${tint || "lavender"}`);
     if (path) {
-      target.style.backgroundImage = `url("${String(path).replace(/["\\]/g, "")}"),linear-gradient(145deg,#e9e3f1,#e4eadf)`;
-      target.classList.add("has-image");
-      target.addEventListener("error", () => target.classList.remove("has-image"), { once: true });
+      const fallbackLabel = target.classList.contains("memory-photo") ? "YOUR PHOTO HERE" : target.classList.contains("modal-photo") ? "A LITTLE MEMORY" : "ADD PHOTO";
+      if (!target.querySelector(".placeholder-mark")) target.append(make("span", "placeholder-mark", "♡"), make("small", "placeholder-label", fallbackLabel));
+      const image = new Image();
+      image.onload = () => {
+        target.style.backgroundImage = `url("${String(path).replace(/["\\]/g, "")}"),linear-gradient(145deg,#e9e3f1,#e4eadf)`;
+        target.classList.add("has-image");
+        target.querySelectorAll(".placeholder-mark,.placeholder-label").forEach(node => node.remove());
+      };
+      image.onerror = () => {
+        target.style.backgroundImage = "";
+        target.classList.remove("has-image");
+      };
+      image.src = path;
     }
   }
 
@@ -151,6 +208,7 @@
       });
       grid.append(card);
     });
+    if (!safeArray(config.loveNotes).length) grid.append(make("p", "empty-state", "Add a few little things you love in js/config.js."));
   }
 
   function renderOpenWhen() {
@@ -168,6 +226,7 @@
       });
       wrapper.append(button, letter); grid.append(wrapper);
     });
+    if (!safeArray(config.openWhenMessages).length) grid.append(make("p", "empty-state", "Add an Open When note in js/config.js whenever you’re ready."));
   }
 
   function renderStars() {
@@ -301,14 +360,29 @@
     }, 2400);
   }
 
-  function configureAudio() {
+  function syncAudioSettings() {
     const music = $("#musicAudio"), voice = $("#voiceAudio");
     const musicAvailable = Boolean(config.enableMusic && config.musicFile);
     const voiceAvailable = Boolean(config.voiceNoteFile);
     $("#audioControls").hidden = !musicAvailable && !voiceAvailable;
     $("#musicToggle").hidden = !musicAvailable; $("#voiceToggle").hidden = !voiceAvailable;
-    if (musicAvailable) music.src = config.musicFile;
-    if (voiceAvailable) voice.src = config.voiceNoteFile;
+    const musicSource = musicAvailable ? config.musicFile : "";
+    const voiceSource = voiceAvailable ? config.voiceNoteFile : "";
+    if ((music.getAttribute("src") || "") !== musicSource) {
+      music.pause(); musicPlaying = false; music.removeAttribute("src");
+      if (musicSource) music.setAttribute("src", musicSource);
+      music.load(); $("#musicToggle").setAttribute("aria-pressed", "false"); $("#musicToggle").classList.remove("playing");
+    }
+    if ((voice.getAttribute("src") || "") !== voiceSource) {
+      voice.pause(); voice.currentTime = 0; voicePlaying = false; voice.removeAttribute("src");
+      if (voiceSource) voice.setAttribute("src", voiceSource);
+      voice.load(); $("#voiceToggle").setAttribute("aria-pressed", "false");
+    }
+  }
+
+  function configureAudio() {
+    const music = $("#musicAudio"), voice = $("#voiceAudio");
+    syncAudioSettings();
     $("#musicToggle").addEventListener("click", async () => {
       if (music.paused) { try { await music.play(); musicPlaying = true; } catch { showToast("This audio file could not be played."); } }
       else { music.pause(); musicPlaying = false; }
@@ -320,17 +394,221 @@
       $("#voiceToggle").setAttribute("aria-pressed", String(voicePlaying));
     });
     voice.addEventListener("ended", () => { voicePlaying = false; $("#voiceToggle").setAttribute("aria-pressed", "false"); });
-    music.addEventListener("error", () => showToast("Add a valid local music file in js/config.js."), { once: true });
-    voice.addEventListener("error", () => showToast("Add a valid local voice note in js/config.js."), { once: true });
+    music.addEventListener("error", () => showToast("This music file could not be played."));
+    voice.addEventListener("error", () => showToast("This voice note could not be played."));
   }
+
+  function saveCustomization() {
+    const saved = {
+      senderName: config.senderName || "", recipientName: config.recipientName || "",
+      relationshipStartDate: config.relationshipStartDate || "", loveLetter: safeArray(config.loveLetter),
+      musicFile: config.musicFile || "", voiceNoteFile: config.voiceNoteFile || "",
+      gallery: safeArray(config.gallery), openWhenMessages: safeArray(config.openWhenMessages)
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      $("#customizeSaved").textContent = "Saved on this device";
+    } catch {
+      $("#customizeSaved").textContent = "Preview updated; this browser could not save it";
+    }
+    $("#shareResult").hidden = true;
+  }
+
+  function shareData() {
+    return {
+      version: 1, senderName: config.senderName || "", recipientName: config.recipientName || "",
+      relationshipStartDate: config.relationshipStartDate || "", loveLetter: safeArray(config.loveLetter),
+      musicFile: config.musicFile || "", voiceNoteFile: config.voiceNoteFile || "",
+      gallery: safeArray(config.gallery), openWhenMessages: safeArray(config.openWhenMessages)
+    };
+  }
+
+  function base64UrlEncode(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = "";
+    for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+      binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    }
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  }
+
+  function generateShareLink() {
+    const result = $("#shareResult"), linkInput = $("#shareLink"), qr = $("#shareQr"), status = $("#shareStatus");
+    result.hidden = false; qr.replaceChildren();
+    let link, notice = "";
+    try {
+      const payload = JSON.stringify(shareData());
+      const encoded = base64UrlEncode(payload);
+      const candidate = new URL(location.href);
+      candidate.hash = `share=${encoded}`;
+      if (candidate.href.length > 1800) {
+        localStorage.setItem(SHARE_FALLBACK_KEY, payload);
+        candidate.hash = "share-local=1";
+        notice = "This content is too long for a compact share URL, so the link uses this browser’s local storage and only works on this device. Shorten the letter or photo paths to share across devices.";
+      }
+      link = candidate.href;
+    } catch {
+      status.textContent = "Could not create a link. Check that local storage is available and try shortening the content.";
+      linkInput.value = ""; return;
+    }
+    linkInput.value = link;
+    if (typeof window.QRCode === "function") {
+      try {
+        new window.QRCode(qr, { text: link, width: 200, height: 200, colorDark: "#443a36", colorLight: "#fffdf8", correctLevel: window.QRCode.CorrectLevel.M });
+      } catch {
+        notice = [notice, "The link is ready, but this content is too long for the QR code. Try shortening the letter or removing some gallery entries."].filter(Boolean).join(" ");
+      }
+    } else {
+      notice = [notice, "The link is ready. Connect to the internet to load the QR code generator."].filter(Boolean).join(" ");
+    }
+    if (location.protocol === "file:") notice = [notice, "This file link is only usable on this device. Publish the site to share it with someone else."].filter(Boolean).join(" ");
+    status.textContent = notice || "Scan the QR code or copy the link to share these customizations.";
+  }
+
+  async function copyShareLink() {
+    const input = $("#shareLink"), status = $("#shareStatus");
+    if (!input.value) return;
+    try {
+      await navigator.clipboard.writeText(input.value);
+      status.textContent = "Link copied. Anyone with it can view the shared names and messages.";
+    } catch {
+      input.focus(); input.select();
+      const copied = document.execCommand("copy");
+      status.textContent = copied ? "Link copied. Anyone with it can view the shared names and messages." : "Select and copy the link above.";
+    }
+  }
+
+  function updatePersonalizedPreview() {
+    const recipient = config.recipientName || "Her Name";
+    const sender = config.senderName || "Your Name";
+    $("#recipientName").textContent = recipient;
+    $("#senderName").textContent = sender;
+    $("#entryRecipient").textContent = config.recipientName || "my favorite person";
+    $("#entrySender").textContent = config.senderName || "someone who loves you";
+    document.title = `${config.projectName || "Our Little Universe"} · ${config.recipientName || "A little love note"}`;
+  }
+
+  function updateLetterPreview() {
+    if ($("#typedLetter").hidden) return;
+    clearInterval(typeTimer);
+    const output = $("#typedCopy");
+    output.replaceChildren();
+    $("#typedLetter").classList.add("complete");
+    safeArray(config.loveLetter).forEach(text => {
+      const paragraph = make("p", "typed-paragraph", String(text));
+      paragraph.lang = "my";
+      output.append(paragraph);
+    });
+  }
+
+  function editorField(labelText, value, field, multiline = false) {
+    const label = make("label", "", labelText);
+    const input = make(multiline ? "textarea" : "input");
+    if (!multiline) input.type = "text";
+    input.value = value || "";
+    label.append(input);
+    return { label, input, field };
+  }
+
+  function renderGalleryEditor() {
+    const list = $("#editGalleryList"); list.replaceChildren();
+    safeArray(config.gallery).forEach((item, index) => {
+      const card = make("article", "editor-item");
+      const heading = make("div", "editor-item-heading", `Photo ${index + 1}`);
+      const remove = make("button", "remove-item", "Remove photo"); remove.type = "button";
+      remove.addEventListener("click", () => {
+        config.gallery.splice(index, 1); renderGalleryEditor(); renderGallery(); saveCustomization();
+      });
+      heading.append(remove); card.append(heading);
+      [["Image URL or local path", "image", false], ["Caption", "caption", false], ["Date", "date", false], ["Story or note", "note", true]].forEach(([title, field, multiline]) => {
+        const control = editorField(title, item[field], field, multiline);
+        control.input.addEventListener("input", () => {
+          item[field] = control.input.value; renderGallery(); saveCustomization();
+        });
+        card.append(control.label);
+      });
+      list.append(card);
+    });
+    if (!safeArray(config.gallery).length) list.append(make("p", "editor-empty", "No gallery items yet. Add a photo entry to begin."));
+  }
+
+  function renderOpenWhenEditor() {
+    const list = $("#editOpenWhenList"); list.replaceChildren();
+    safeArray(config.openWhenMessages).forEach((item, index) => {
+      const card = make("article", "editor-item");
+      const heading = make("div", "editor-item-heading", `Note ${index + 1}`);
+      const remove = make("button", "remove-item", "Remove note"); remove.type = "button";
+      remove.addEventListener("click", () => {
+        config.openWhenMessages.splice(index, 1); renderOpenWhenEditor(); renderOpenWhen(); saveCustomization();
+      });
+      heading.append(remove); card.append(heading);
+      [["Envelope title", "title", false], ["Note message", "message", true]].forEach(([title, field, multiline]) => {
+        const control = editorField(title, item[field], field, multiline);
+        control.input.addEventListener("input", () => {
+          item[field] = control.input.value; renderOpenWhen(); saveCustomization();
+        });
+        card.append(control.label);
+      });
+      list.append(card);
+    });
+    if (!safeArray(config.openWhenMessages).length) list.append(make("p", "editor-empty", "No open-when notes yet. Add one when you’re ready."));
+  }
+
+  function setupCustomization() {
+    const dialog = $("#customizeDialog");
+    $("#customizeForm").addEventListener("submit", event => event.preventDefault());
+    $("#editRecipient").value = config.recipientName || "";
+    $("#editSender").value = config.senderName || "";
+    const start = String(config.relationshipStartDate || "");
+    $("#editStartDate").value = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(start) ? start.slice(0, 16) : start ? `${start.slice(0, 10)}T00:00` : "";
+    $("#editLetter").value = safeArray(config.loveLetter).join("\n\n");
+    $("#editMusic").value = config.musicFile || "";
+    $("#editVoice").value = config.voiceNoteFile || "";
+    renderGalleryEditor(); renderOpenWhenEditor();
+
+    $("#customizeOpen").addEventListener("click", () => { dialog.showModal(); $("#editRecipient").focus(); });
+    $("#customizeClose").addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
+    const bind = (id, update, preview) => $(id).addEventListener("input", event => {
+      update(event.currentTarget.value); preview?.(); saveCustomization();
+    });
+    bind("#editRecipient", value => { config.recipientName = value; }, updatePersonalizedPreview);
+    bind("#editSender", value => { config.senderName = value; }, updatePersonalizedPreview);
+    bind("#editStartDate", value => { config.relationshipStartDate = value ? `${value}:00` : ""; }, renderCounter);
+    bind("#editLetter", value => {
+      config.loveLetter = value.split(/\n\s*\n/).map(text => text.trim()).filter(Boolean);
+    }, updateLetterPreview);
+    bind("#editMusic", value => { config.musicFile = value.trim(); config.enableMusic = Boolean(config.musicFile); }, syncAudioSettings);
+    bind("#editVoice", value => { config.voiceNoteFile = value.trim(); }, syncAudioSettings);
+    $("#addGalleryItem").addEventListener("click", () => {
+      config.gallery.push({ image: "", caption: "", date: "", note: "", alt: "", tint: "cream" });
+      renderGalleryEditor(); renderGallery(); saveCustomization();
+      $("#editGalleryList .editor-item:last-child input")?.focus();
+    });
+    $("#addOpenWhenItem").addEventListener("click", () => {
+      config.openWhenMessages.push({ title: "Open when…", message: "" });
+      renderOpenWhenEditor(); renderOpenWhen(); saveCustomization();
+      $("#editOpenWhenList .editor-item:last-child input")?.focus();
+    });
+    $("#generateShare").addEventListener("click", generateShareLink);
+    $("#copyShareLink").addEventListener("click", copyShareLink);
+  }
+
   function showToast(message) { const toast = $("#toast"); toast.textContent = message; toast.classList.add("show"); window.setTimeout(() => toast.classList.remove("show"), 2800); }
 
   function openWorld() {
-    const welcome = $("#welcome"); welcome.classList.add("leaving");
+    const welcome = $("#welcome");
+    if (welcome.classList.contains("opening")) return;
+    welcome.classList.add("opening", "leaving");
+    $("#openWorld").disabled = true;
     window.setTimeout(() => {
       welcome.hidden = true; $("#siteHeader").hidden = false; $("#world").hidden = false; $("#backToTop").hidden = false;
       document.body.classList.add("world-open"); window.scrollTo(0,0); startAmbient(); observeSections(); updateBackToTop();
-    }, 550);
+    }, 1080);
   }
   function observeSections() {
     const sections = $$("#world section[id]");
@@ -356,6 +634,7 @@
 
   function init() {
     setTheme(config.theme || "lavender-dream"); personalize(); renderMemories(); renderGallery(); renderLoveNotes(); renderOpenWhen(); renderStars(); renderCounter();
+    setupCustomization();
     $("#openWorld").addEventListener("click", openWorld);
     $$('[data-theme-choice]').forEach(button => button.addEventListener("click", () => setTheme(button.dataset.themeChoice)));
     $("#navToggle").addEventListener("click", () => {
@@ -374,6 +653,7 @@
       trapModalFocus(event);
     });
     document.body.dataset.mode = occasion;
+    if (importedShare) showToast("Shared customizations loaded.");
   }
   init();
 })();

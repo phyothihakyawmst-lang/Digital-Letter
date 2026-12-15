@@ -20,6 +20,7 @@
       <a href="#story">Our Story</a><a href="#gallery">Gallery</a><a href="#little-things">Little Things</a><a href="#open-when">Open When</a><a href="#universe">Universe</a><a href="#time">Time Together</a><a href="#letter">My Letter</a>
     </nav>
     <div class="header-tools">
+      <button type="button" class="customize-toggle" id="customizeOpen">Customize</button>
       <div class="theme-picker" role="group" aria-label="Color theme">
         <button type="button" data-theme-choice="lavender-dream" aria-label="Lavender dream theme" title="Lavender dream">◉</button>
         <button type="button" data-theme-choice="romantic-pink" aria-label="Romantic pink theme" title="Romantic pink">♡</button>
@@ -38,11 +39,17 @@
       <div class="welcome-frame" aria-hidden="true"></div>
       <span class="welcome-star star-one" aria-hidden="true">✧</span><span class="welcome-star star-two" aria-hidden="true">✦</span><span class="welcome-star star-three" aria-hidden="true">✧</span>
       <div class="welcome-content">
-        <p class="welcome-kicker"><span>✦</span> A LITTLE WORLD, MADE FOR YOU <span>✦</span></p>
-        <h1 id="welcomeTitle">Hey, my favorite person<span class="title-period">...</span></h1>
-        <p class="welcome-message">I made a little something for you.<br>It’s not much, but every piece comes from my heart.</p>
-        <button class="welcome-open" id="openWorld" type="button"><span>Open Your Little World</span><span aria-hidden="true">♡</span></button>
-        <p class="welcome-signoff">Made with love, just for you <span>♡</span></p>
+        <p class="welcome-kicker"><span>✦</span> A LETTER, SEALED WITH LOVE <span>✦</span></p>
+        <h1 id="welcomeTitle">For <span id="entryRecipient">my favorite person</span></h1>
+        <p class="welcome-message">A little letter from <span id="entrySender">someone who loves you</span>, with every page made just for you.</p>
+        <div class="entry-envelope">
+          <div class="entry-letter" aria-hidden="true"><span>For you, always</span><b>♡</b></div>
+          <div class="entry-envelope-back" aria-hidden="true"></div>
+          <div class="entry-envelope-front" aria-hidden="true"></div>
+          <div class="entry-envelope-flap" aria-hidden="true"></div>
+          <button class="entry-seal" id="openWorld" type="button" aria-label="Break the wax seal and open your letter"><span aria-hidden="true">♡</span></button>
+        </div>
+        <p class="welcome-signoff">Break the seal to open your letter <span>♡</span></p>
       </div>
       <div class="welcome-moon" aria-hidden="true"><span></span></div>
       <div class="welcome-botanical botanical-a" aria-hidden="true">❧</div><div class="welcome-botanical botanical-b" aria-hidden="true">❧</div>
@@ -118,10 +125,25 @@
   </main>
 
   <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top" hidden>↑</button>
+  <dialog class="customize-dialog" id="customizeDialog" aria-labelledby="customizeTitle">
+    <div class="customize-panel">
+      <header class="customize-header"><div><p class="chapter-label">MAKE IT YOURS</p><h2 id="customizeTitle">Customize your little world</h2><p>Changes preview as you type and save on this device.</p></div><button type="button" class="customize-close" id="customizeClose" aria-label="Close customization">×</button></header>
+      <form id="customizeForm" autocomplete="off">
+        <section class="customize-group" aria-labelledby="customizeNamesHeading"><h3 id="customizeNamesHeading">Your names and date</h3><div class="customize-fields two-column"><label>Recipient name<input id="editRecipient" type="text" maxlength="80"></label><label>Sender name<input id="editSender" type="text" maxlength="80"></label><label class="span-two">Relationship start date and time<input id="editStartDate" type="datetime-local"></label></div></section>
+        <section class="customize-group" aria-labelledby="customizeLetterHeading"><h3 id="customizeLetterHeading">Main letter</h3><label>Letter text <span class="field-hint">Use a blank line between paragraphs.</span><textarea id="editLetter" rows="7"></textarea></label></section>
+        <section class="customize-group" aria-labelledby="customizeAudioHeading"><h3 id="customizeAudioHeading">Music and voice</h3><div class="customize-fields"><label>Music URL or local file path<input id="editMusic" type="text" inputmode="url" placeholder="assets/audio/our-song.mp3"></label><label>Voice note URL or local file path<input id="editVoice" type="text" inputmode="url" placeholder="assets/audio/voice-note.mp3"></label></div></section>
+        <section class="customize-group" aria-labelledby="customizeGalleryHeading"><div class="customize-group-title"><h3 id="customizeGalleryHeading">Gallery items</h3><button type="button" class="add-item" id="addGalleryItem">+ Add photo</button></div><div id="editGalleryList" class="editor-list"></div></section>
+        <section class="customize-group" aria-labelledby="customizeOpenWhenHeading"><div class="customize-group-title"><h3 id="customizeOpenWhenHeading">Open-when notes</h3><button type="button" class="add-item" id="addOpenWhenItem">+ Add note</button></div><div id="editOpenWhenList" class="editor-list"></div></section>
+        <section class="customize-group share-group" aria-labelledby="shareHeading"><div class="customize-group-title"><div><h3 id="shareHeading">Share this little world</h3><p class="share-intro">Create a link with your current names, letter, audio paths, photos, and notes.</p></div><button type="button" class="add-item" id="generateShare">Create link</button></div><div id="shareResult" hidden><label class="share-link-label" for="shareLink">Shareable link<input id="shareLink" type="text" readonly></label><button type="button" class="add-item copy-link" id="copyShareLink">Copy Link</button><div class="share-qr-wrap"><div id="shareQr" role="img" aria-label="QR code for the shareable link"></div><p id="shareStatus" class="share-status" role="status" aria-live="polite"></p></div></div></section>
+      </form>
+      <p class="customize-saved" id="customizeSaved" role="status" aria-live="polite">Saved on this device</p>
+    </div>
+  </dialog>
   <div class="modal" id="memoryModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden><button class="modal-scrim" data-close-modal aria-label="Close memory"></button><article class="modal-card"><button class="modal-close" data-close-modal aria-label="Close">×</button><div class="modal-photo" id="modalPhoto"><button class="modal-prev" id="modalPrev" type="button" aria-label="Previous memory">‹</button><button class="modal-next" id="modalNext" type="button" aria-label="Next memory">›</button></div><div class="modal-content"><p class="chapter-label" id="modalMeta"></p><h2 id="modalTitle"></h2><p class="modal-location" id="modalLocation"></p><blockquote id="modalQuote"></blockquote><p id="modalDescription"></p></div></article></div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <audio id="musicAudio" loop preload="none"></audio><audio id="voiceAudio" preload="none"></audio>
   <div class="ambient-particles" id="particles" aria-hidden="true"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha512-CNgIRecGo7nphbeZ04Sc13ka07paqdeTu0WR1IM4kNcpmBAUSHSQX0FslNhTDadL4O5SAGapGt4FodqL8My0mA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script src="js/config.js"></script><script src="js/script.js"></script>
 </body>
 </html>
