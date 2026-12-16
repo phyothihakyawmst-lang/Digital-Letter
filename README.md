@@ -5,7 +5,7 @@ A romantic, bilingual digital scrapbook built with HTML, CSS, and vanilla JavaSc
 ## Run it
 
 1. Open `index.html` in a modern browser, or open the project folder in VS Code and use Live Server.
-2. The experience begins on a welcome cover. Choose **Open Your Little World** to reveal the story.
+2. The experience begins with a sealed letter addressed to the configured recipient. Click the wax seal to open it and reveal the story.
 3. Add `?type=birthday` to the URL for the birthday greeting. Anniversary is the default.
 
 Google Fonts are optional network fonts. The site uses system fallbacks when offline. The supplied Myanmar TTF files are local.
@@ -32,6 +32,10 @@ Edit `js/config.js`:
 6. Edit `loveNotes`, `openWhenMessages`, `starMessages`, and `loveLetter` to change the personal messages. Myanmar copy uses the supplied Kalay, Pyu Pro, Waitzar, and Ayar fonts.
 7. To enable music, set `enableMusic: true` and `musicFile: "assets/audio/our-song.mp3"`; add your own permitted audio file to `assets/audio/`. Set `voiceNoteFile` for an optional voice note. Controls stay hidden when no file is configured, and audio only starts after a click.
 8. Choose `theme` as `lavender-dream`, `romantic-pink`, or `warm-sunset`. Visitors can also switch themes from the header.
+
+Visitors can open **Customize** in the header to update the names, relationship date, letter, music and voice paths, gallery, and Open When notes. Changes preview immediately and save in that browser's local storage.
+
+Use **Share this little world** in the Customize drawer to create a link and QR code containing those customizations. Keep the link reasonably short for cross-device sharing; oversized links use a same-browser local-storage fallback. QR generation loads the MIT-licensed QRCode.js script from cdnjs, so the QR needs an internet connection. Share links include the message and media paths, so anyone who receives a link can read them.
 
 ## Test on a phone
 
