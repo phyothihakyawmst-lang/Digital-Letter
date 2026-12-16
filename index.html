@@ -40,8 +40,8 @@
       <span class="welcome-star star-one" aria-hidden="true">✧</span><span class="welcome-star star-two" aria-hidden="true">✦</span><span class="welcome-star star-three" aria-hidden="true">✧</span>
       <div class="welcome-content">
         <p class="welcome-kicker"><span>✦</span> A LETTER, SEALED WITH LOVE <span>✦</span></p>
-        <h1 id="welcomeTitle">For <span id="entryRecipient">my favorite person</span></h1>
-        <p class="welcome-message">A little letter from <span id="entrySender">someone who loves you</span>, with every page made just for you.</p>
+        <h1 id="welcomeTitle">For <span id="entryRecipient">My Dearest</span></h1>
+        <p class="welcome-message">A little letter from <span id="entrySender">Your Love</span>, with every page made just for you.</p>
         <div class="entry-envelope">
           <div class="entry-letter" aria-hidden="true"><span>For you, always</span><b>♡</b></div>
           <div class="entry-envelope-back" aria-hidden="true"></div>
@@ -50,6 +50,7 @@
           <button class="entry-seal" id="openWorld" type="button" aria-label="Break the wax seal and open your letter"><span aria-hidden="true">♡</span></button>
         </div>
         <p class="welcome-signoff">Break the seal to open your letter <span>♡</span></p>
+        <button type="button" class="customize-toggle welcome-customize" id="welcomeCustomizeOpen">Make this letter yours</button>
       </div>
       <div class="welcome-moon" aria-hidden="true"><span></span></div>
       <div class="welcome-botanical botanical-a" aria-hidden="true">❧</div><div class="welcome-botanical botanical-b" aria-hidden="true">❧</div>
@@ -60,9 +61,9 @@
         <div class="hero-copy">
           <p class="chapter-label"><span class="chapter-dot"></span> A NOTE FROM MY HEART</p>
           <div class="hero-badge" id="heroBadge">A little world, just for you</div>
-          <h2><span id="recipientName">Her Name</span><br><em id="heroHeadline">you make ordinary days feel magical.</em></h2>
+          <h2><span id="recipientName">My Dearest</span><br><em id="heroHeadline">you make ordinary days feel magical.</em></h2>
           <p class="hero-description" id="heroMessage"></p>
-          <p class="hero-signature">with love, <span id="senderName">Your Name</span> <b>♡</b></p>
+          <p class="hero-signature">with love, <span id="senderName">Your Love</span> <b>♡</b></p>
           <a class="text-link" href="#story">Come wander with me <span>↓</span></a>
         </div>
         <div class="hero-art">
@@ -107,7 +108,7 @@
 
       <section class="section time-section" id="time">
         <div class="section-heading centered"><p class="chapter-label">CHAPTER SIX · EVERY SECOND</p><h2>Every Second Is <em>a Little Memory</em></h2><p>All the time since our story began, one little moment at a time.</p></div>
-        <div class="time-card"><div class="time-grid" id="timeGrid"><p class="counter-placeholder">Add your relationship start date in <code>js/config.js</code> to start the counter.</p></div><p class="milestone-note" id="milestoneNote"></p><p class="time-note">And if I could choose again, I’d still want more beautiful moments with you.</p></div>
+        <div class="time-card"><div class="time-grid" id="timeGrid"><p class="counter-placeholder">A little time together, counted one heartbeat at a time.</p></div><p class="milestone-note" id="milestoneNote"></p><p class="time-note">And if I could choose again, I’d still want more beautiful moments with you.</p></div>
       </section>
 
       <section class="section letter-section" id="letter">
@@ -129,12 +130,14 @@
     <div class="customize-panel">
       <header class="customize-header"><div><p class="chapter-label">MAKE IT YOURS</p><h2 id="customizeTitle">Customize your little world</h2><p>Changes preview as you type and save on this device.</p></div><button type="button" class="customize-close" id="customizeClose" aria-label="Close customization">×</button></header>
       <form id="customizeForm" autocomplete="off">
+        <ol class="customize-steps" aria-label="How to share your letter"><li>Fill in the details and preview your letter.</li><li>Click <strong>Download My Letter File</strong>.</li><li>Send the downloaded file to me and I’ll publish it for you.</li></ol>
         <section class="customize-group" aria-labelledby="customizeNamesHeading"><h3 id="customizeNamesHeading">Your names and date</h3><div class="customize-fields two-column"><label>Recipient name<input id="editRecipient" type="text" maxlength="80"></label><label>Sender name<input id="editSender" type="text" maxlength="80"></label><label class="span-two">Relationship start date and time<input id="editStartDate" type="datetime-local"></label></div></section>
         <section class="customize-group" aria-labelledby="customizeLetterHeading"><h3 id="customizeLetterHeading">Main letter</h3><label>Letter text <span class="field-hint">Use a blank line between paragraphs.</span><textarea id="editLetter" rows="7"></textarea></label></section>
-        <section class="customize-group" aria-labelledby="customizeAudioHeading"><h3 id="customizeAudioHeading">Music and voice</h3><div class="customize-fields"><label>Music URL or local file path<input id="editMusic" type="text" inputmode="url" placeholder="assets/audio/our-song.mp3"></label><label>Voice note URL or local file path<input id="editVoice" type="text" inputmode="url" placeholder="assets/audio/voice-note.mp3"></label></div></section>
-        <section class="customize-group" aria-labelledby="customizeGalleryHeading"><div class="customize-group-title"><h3 id="customizeGalleryHeading">Gallery items</h3><button type="button" class="add-item" id="addGalleryItem">+ Add photo</button></div><div id="editGalleryList" class="editor-list"></div></section>
+        <section class="customize-group" aria-labelledby="customizeAudioHeading"><h3 id="customizeAudioHeading">Music and voice</h3><div class="customize-fields"><label>Music link (optional)<input id="editMusic" type="text" inputmode="url" placeholder="Paste a music link"></label><label>Voice note link (optional)<input id="editVoice" type="text" inputmode="url" placeholder="Paste a voice note link"></label></div><p class="asset-path-hint" id="assetPathHint" role="status" aria-live="polite">For music and voice notes, paste a link anyone can open. Photos can be added from your device below.</p></section>
+        <section class="customize-group" aria-labelledby="customizeGalleryHeading"><div class="customize-group-title"><h3 id="customizeGalleryHeading">Gallery items</h3><button type="button" class="add-item" id="addGalleryItem">+ Add photo</button></div><p class="asset-path-hint">Choose a photo from your device. Existing photo links will appear as previews.</p><div id="editGalleryList" class="editor-list"></div></section>
         <section class="customize-group" aria-labelledby="customizeOpenWhenHeading"><div class="customize-group-title"><h3 id="customizeOpenWhenHeading">Open-when notes</h3><button type="button" class="add-item" id="addOpenWhenItem">+ Add note</button></div><div id="editOpenWhenList" class="editor-list"></div></section>
-        <section class="customize-group share-group" aria-labelledby="shareHeading"><div class="customize-group-title"><div><h3 id="shareHeading">Share this little world</h3><p class="share-intro">Create a link with your current names, letter, audio paths, photos, and notes.</p></div><button type="button" class="add-item" id="generateShare">Create link</button></div><div id="shareResult" hidden><label class="share-link-label" for="shareLink">Shareable link<input id="shareLink" type="text" readonly></label><button type="button" class="add-item copy-link" id="copyShareLink">Copy Link</button><div class="share-qr-wrap"><div id="shareQr" role="img" aria-label="QR code for the shareable link"></div><p id="shareStatus" class="share-status" role="status" aria-live="polite"></p></div></div></section>
+        <section class="customize-group share-group" aria-labelledby="shareHeading"><div class="customize-group-title"><div><h3 id="shareHeading">Share this little world</h3><p class="share-intro">Create a link with your names, letter, music, photos, and notes.</p></div><button type="button" class="add-item" id="generateShare">Create link</button></div><div id="shareResult" hidden><label class="share-link-label" for="shareLink">Shareable link<input id="shareLink" type="text" readonly></label><button type="button" class="add-item copy-link" id="copyShareLink">Copy Link</button><div class="share-qr-wrap"><div id="shareQr" role="img" aria-label="QR code for the shareable link"></div><p id="shareStatus" class="share-status" role="status" aria-live="polite"></p></div></div></section>
+        <section class="customize-group export-group" aria-labelledby="exportHeading"><h3 id="exportHeading">Ready to share your letter?</h3><p class="share-intro">Your names, note, photos, and little extras will be gathered into one file.</p><button type="button" class="add-item download-letter-button" id="downloadLetterData">Download My Letter File</button><p class="share-status" id="exportStatus" role="status" aria-live="polite"></p></section>
       </form>
       <p class="customize-saved" id="customizeSaved" role="status" aria-live="polite">Saved on this device</p>
     </div>

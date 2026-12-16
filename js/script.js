@@ -6,6 +6,12 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const safeArray = value => Array.isArray(value) ? value : [];
+  let hasLocalCustomization = false;
+  let localCustomization = null;
+  const displayName = (value, fallback) => {
+    const name = typeof value === "string" ? value.trim() : "";
+    return name && !/^(her name|your name)$/i.test(name) ? name : fallback;
+  };
   function applyCustomizationData(saved) {
     if (!saved || typeof saved !== "object") return false;
     for (const key of ["senderName", "recipientName", "relationshipStartDate", "musicFile", "voiceNoteFile"]) {
@@ -18,7 +24,9 @@
     return true;
   }
   try {
-    applyCustomizationData(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"));
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    hasLocalCustomization = Boolean(saved && typeof saved === "object" && !Array.isArray(saved) && ["senderName", "recipientName", "relationshipStartDate", "loveLetter", "musicFile", "voiceNoteFile", "gallery", "openWhenMessages"].some(key => Object.hasOwn(saved, key)));
+    if (hasLocalCustomization) localCustomization = saved;
   } catch { /* Storage may be unavailable in private or file-based browsing. */ }
   let importedShare = false;
   try {
@@ -38,6 +46,8 @@
     }
     if (shareMatch || localShare) history.replaceState(null, "", `${location.pathname}${location.search}`);
   } catch { /* Invalid or unavailable share data falls back to local customization. */ }
+  config.recipientName = displayName(config.recipientName, "My Dearest");
+  config.senderName = displayName(config.senderName, "Your Love");
   const params = new URLSearchParams(location.search);
   const occasion = params.get("type") === "birthday" ? "birthday" : "anniversary";
   let previousFocus = null;
@@ -69,10 +79,10 @@
     const greeting = config.occasion?.[occasion] || {};
     document.title = `${config.projectName || "Our Little Universe"} · ${config.recipientName || "A little love note"}`;
     $("#heroBadge").textContent = greeting.badge || "A little world, just for you";
-    $("#recipientName").textContent = config.recipientName || "Her Name";
-    $("#senderName").textContent = config.senderName || "Your Name";
-    $("#entryRecipient").textContent = config.recipientName || "my favorite person";
-    $("#entrySender").textContent = config.senderName || "someone who loves you";
+    $("#recipientName").textContent = displayName(config.recipientName, "My Dearest");
+    $("#senderName").textContent = displayName(config.senderName, "Your Love");
+    $("#entryRecipient").textContent = displayName(config.recipientName, "My Dearest");
+    $("#entrySender").textContent = displayName(config.senderName, "Your Love");
     $("#heroNickname").textContent = config.nickname || "my favorite person";
     $("#heroHeadline").textContent = greeting.headline || "you make ordinary days feel magical.";
     $("#heroHeadline").lang = "my";
@@ -151,9 +161,9 @@
     const visibleMemories = memories.filter(item => filter === "All" || item.category === filter);
     visibleMemories.forEach((item, index) => {
       const article = make("article", `timeline-entry${index % 2 ? " reverse" : ""}`);
-      const date = make("p", "memory-date", item.date || "Add a date");
-      const title = make("h3", "", item.title || "Memory title");
-      const desc = make("p", "memory-description", item.description || "Add a description for this memory.");
+      const date = make("p", "memory-date", item.date || "A day to remember");
+      const title = make("h3", "", item.title || "A favorite little moment");
+      const desc = make("p", "memory-description", item.description || "A moment we’ll always hold close.");
       const meta = make("div", "memory-tags");
       if (item.category) meta.append(make("span", "tag", item.category));
       if (item.location) meta.append(make("span", "tag location-tag", `⌖ ${item.location}`));
@@ -169,7 +179,7 @@
       article.append(make("span", "timeline-node", String(index + 1).padStart(2, "0")), content, photo);
       timeline.append(article);
     });
-    if (!memories.length) timeline.append(make("p", "empty-state", "Add your memories in js/config.js to begin your story."));
+    if (!memories.length) timeline.append(make("p", "empty-state", "Your favorite moments will find a home here."));
   }
 
   function renderGallery() {
@@ -183,15 +193,15 @@
       const image = make("span", `gallery-photo tint-${item.tint || "lavender"}`);
       imageBackground(image, item.image, item.tint);
       if (!item.image) image.append(make("span", "placeholder-mark", ["♡", "✧", "✦", "❀"][index % 4]), make("small", "placeholder-label", "ADD PHOTO"));
-      card.append(image, make("span", "polaroid-caption", item.caption || "Add a caption"));
+      card.append(image, make("span", "polaroid-caption", item.caption || "A little memory"));
       if (item.date) card.append(make("span", "polaroid-date", item.date));
       card.addEventListener("click", () => openMemory(galleryItem(item), gallery.map(galleryItem)));
       grid.append(card);
     });
-    if (!safeArray(config.gallery).length) grid.append(make("p", "empty-state", "Add local photo entries in js/config.js."));
+    if (!safeArray(config.gallery).length) grid.append(make("p", "empty-state", "Your photo memories will appear here. Add a few in Customize."));
   }
   function galleryItem(item) {
-    return { title: item.caption, date: item.date, image: item.image, alt: item.alt, location: "", quote: item.note, description: item.note || "Add this memory’s story in js/config.js.", tint: item.tint };
+    return { title: item.caption, date: item.date, image: item.image, alt: item.alt, location: "", quote: item.note, description: item.note || "A small moment worth keeping.", tint: item.tint };
   }
 
   function renderLoveNotes() {
@@ -208,7 +218,7 @@
       });
       grid.append(card);
     });
-    if (!safeArray(config.loveNotes).length) grid.append(make("p", "empty-state", "Add a few little things you love in js/config.js."));
+    if (!safeArray(config.loveNotes).length) grid.append(make("p", "empty-state", "A little love note will be waiting here soon."));
   }
 
   function renderOpenWhen() {
@@ -217,7 +227,7 @@
       const wrapper = make("article", "open-when-item");
       const button = make("button", "mini-envelope"); button.type = "button"; button.setAttribute("aria-expanded", "false");
       button.append(make("span", "mini-seal", "♡"), make("span", "mini-envelope-title", item.title || `Open when ${index + 1}`), make("span", "mini-envelope-hint", "tap to open"));
-      const letter = make("div", "mini-letter"); letter.hidden = true; letter.lang = "my"; letter.append(make("p", "", item.message || "Add a message in js/config.js."));
+      const letter = make("div", "mini-letter"); letter.hidden = true; letter.lang = "my"; letter.append(make("p", "", item.message || "Take a breath, sweetheart. You are loved, exactly as you are. ♡"));
       button.addEventListener("click", () => {
         const isOpen = button.getAttribute("aria-expanded") !== "true";
         button.setAttribute("aria-expanded", String(isOpen)); button.classList.toggle("opened", isOpen); letter.hidden = !isOpen;
@@ -226,7 +236,7 @@
       });
       wrapper.append(button, letter); grid.append(wrapper);
     });
-    if (!safeArray(config.openWhenMessages).length) grid.append(make("p", "empty-state", "Add an Open When note in js/config.js whenever you’re ready."));
+    if (!safeArray(config.openWhenMessages).length) grid.append(make("p", "empty-state", "Leave a little note here for a day that needs extra love."));
   }
 
   function renderStars() {
@@ -278,7 +288,7 @@
     clearInterval(counterTimer);
     const grid = $("#timeGrid"); grid.replaceChildren();
     if (!dateIsValid(config.relationshipStartDate)) {
-      grid.append(make("p", "counter-placeholder", "Add your real relationship start date in js/config.js to start the counter."));
+      grid.append(make("p", "counter-placeholder", "Choose your relationship start date in Customize to begin the counter."));
       updateAnniversaryCountdown(); return;
     }
     const start = new Date(config.relationshipStartDate);
@@ -303,7 +313,7 @@
     if (!/^\d{4}-\d{2}-\d{2}$/.test(raw || "")) { $("#milestoneNote").textContent = prefix; return; }
     const [, month, day] = raw.split("-").map(Number); const now = new Date();
     let next = new Date(now.getFullYear(), month - 1, day);
-    if (next.getMonth() !== month - 1 || next.getDate() !== day) { $("#milestoneNote").textContent = [prefix, "Check the anniversary date format in js/config.js."].filter(Boolean).join(" · "); return; }
+    if (next.getMonth() !== month - 1 || next.getDate() !== day) { $("#milestoneNote").textContent = [prefix, "Please check the anniversary date in Customize."].filter(Boolean).join(" · "); return; }
     next.setHours(0, 0, 0, 0); if (next < now) next.setFullYear(next.getFullYear() + 1);
     const days = Math.ceil((next - now) / 86400000);
     const countdown = days === 0 ? "Today is your anniversary ✦" : `${days} days until your next anniversary`;
@@ -338,7 +348,7 @@
       if (cIndex < chars.length) { cursor.before(document.createTextNode(chars[cIndex++])); }
       else { pIndex++; chars = []; output.append(document.createTextNode("\n")); }
     };
-    if (!paragraphs.length) { output.append(make("p", "", "Add your letter in js/config.js.")); return; }
+    if (!paragraphs.length) { output.append(make("p", "", "I’m so grateful our paths found each other. ♡")); return; }
     typeTimer = setInterval(step, 22);
   }
   function sparkleBurst(origin) {
@@ -398,18 +408,27 @@
     voice.addEventListener("error", () => showToast("This voice note could not be played."));
   }
 
+  function updateAssetPathHint() {
+    const paths = [$("#editMusic").value, $("#editVoice").value, ...safeArray(config.gallery).map(item => item.image)].filter(Boolean);
+    const enteredPaths = paths.filter(path => !/^data:image\//i.test(String(path).trim()));
+    const devicePath = enteredPaths.some(path => /^(?:file:\/\/|[a-z]:[\\/]|\\\\|\/(?:Users|home|private|Volumes)\/)/i.test(String(path).trim()));
+    $("#assetPathHint").textContent = devicePath
+      ? "That looks like a file from your device, so only you can open it. Please paste a link anyone can open instead."
+      : "For music and voice notes, paste a link anyone can open. Photos can be added from your device below.";
+  }
+
   function saveCustomization() {
     const saved = {
       senderName: config.senderName || "", recipientName: config.recipientName || "",
       relationshipStartDate: config.relationshipStartDate || "", loveLetter: safeArray(config.loveLetter),
       musicFile: config.musicFile || "", voiceNoteFile: config.voiceNoteFile || "",
-      gallery: safeArray(config.gallery), openWhenMessages: safeArray(config.openWhenMessages)
+      gallery: safeArray(config.gallery), openWhenMessages: safeArray(config.openWhenMessages), updatedAt: new Date().toISOString()
     };
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
       $("#customizeSaved").textContent = "Saved on this device";
     } catch {
-      $("#customizeSaved").textContent = "Preview updated; this browser could not save it";
+      $("#customizeSaved").textContent = "Your changes are ready to download as a letter file.";
     }
     $("#shareResult").hidden = true;
   }
@@ -421,6 +440,50 @@
       musicFile: config.musicFile || "", voiceNoteFile: config.voiceNoteFile || "",
       gallery: safeArray(config.gallery), openWhenMessages: safeArray(config.openWhenMessages)
     };
+  }
+
+  function downloadLetterData() {
+    const payload = JSON.stringify({ ...shareData(), updatedAt: new Date().toISOString() }, null, 2);
+    const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+    const objectUrl = URL.createObjectURL(blob);
+    const link = make("a");
+    link.href = objectUrl;
+    link.download = "letter-data.json";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    $("#exportStatus").textContent = "Your letter file is ready. Send it to me and I’ll publish it for you.";
+  }
+
+  function compressPhoto(file) {
+    return new Promise((resolve, reject) => {
+      const sourceUrl = URL.createObjectURL(file);
+      const image = new Image();
+      image.onload = () => {
+        URL.revokeObjectURL(sourceUrl);
+        const scale = Math.min(1, 1000 / image.naturalWidth, 1000 / image.naturalHeight);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+        const context = canvas.getContext("2d");
+        if (!context) { reject(new Error("Photo processing unavailable")); return; }
+        try {
+          context.fillStyle = "#fffdf8";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+          context.drawImage(image, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(blob => {
+            if (!blob) { reject(new Error("Photo conversion failed")); return; }
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = () => reject(new Error("Photo reading failed"));
+            reader.readAsDataURL(blob);
+          }, "image/jpeg", 0.75);
+        } catch { reject(new Error("Photo conversion failed")); }
+      };
+      image.onerror = () => { URL.revokeObjectURL(sourceUrl); reject(new Error("Photo loading failed")); };
+      image.src = sourceUrl;
+    });
   }
 
   function base64UrlEncode(text) {
@@ -441,14 +504,14 @@
       const encoded = base64UrlEncode(payload);
       const candidate = new URL(location.href);
       candidate.hash = `share=${encoded}`;
-      if (candidate.href.length > 1800) {
+      if (candidate.href.length > 1500) {
         localStorage.setItem(SHARE_FALLBACK_KEY, payload);
         candidate.hash = "share-local=1";
-        notice = "This content is too long for a compact share URL, so the link uses this browser’s local storage and only works on this device. Shorten the letter or photo paths to share across devices.";
+        notice = "This letter is a little too large to share as one link. This link works only in this browser; to share with someone else, download your letter file and send it along.";
       }
       link = candidate.href;
     } catch {
-      status.textContent = "Could not create a link. Check that local storage is available and try shortening the content.";
+      status.textContent = "We couldn’t create that link. Please try again with a shorter letter or fewer photos.";
       linkInput.value = ""; return;
     }
     linkInput.value = link;
@@ -459,9 +522,14 @@
         notice = [notice, "The link is ready, but this content is too long for the QR code. Try shortening the letter or removing some gallery entries."].filter(Boolean).join(" ");
       }
     } else {
-      notice = [notice, "The link is ready. Connect to the internet to load the QR code generator."].filter(Boolean).join(" ");
+      notice = [notice, "The link is ready. Connect to the internet to show its QR code."].filter(Boolean).join(" ");
     }
-    if (location.protocol === "file:") notice = [notice, "This file link is only usable on this device. Publish the site to share it with someone else."].filter(Boolean).join(" ");
+    const assetPaths = [config.musicFile, config.voiceNoteFile, ...safeArray(config.gallery).map(item => item.image)].filter(path => path && !/^data:image\//i.test(String(path)));
+    const localAssetPaths = assetPaths.filter(path => !/^https?:\/\//i.test(String(path)));
+    const deviceAssetPath = localAssetPaths.some(path => /^(?:file:\/\/|[a-z]:[\\/]|\\\\|\/(?:Users|home|private|Volumes)\/)/i.test(String(path).trim()));
+    if (deviceAssetPath) notice = [notice, "Some music or voice links point to files on your device. Those won’t open for others; paste a link anyone can open instead."].filter(Boolean).join(" ");
+    else if (localAssetPaths.length) notice = [notice, "Some music or voice links need to be published with the letter before other people can open them."].filter(Boolean).join(" ");
+    if (location.protocol === "file:") notice = [notice, "This page is open from your device, so its link and QR code work only here. The published letter link can be shared with anyone."].filter(Boolean).join(" ");
     status.textContent = notice || "Scan the QR code or copy the link to share these customizations.";
   }
 
@@ -479,12 +547,12 @@
   }
 
   function updatePersonalizedPreview() {
-    const recipient = config.recipientName || "Her Name";
-    const sender = config.senderName || "Your Name";
+    const recipient = displayName(config.recipientName, "My Dearest");
+    const sender = displayName(config.senderName, "Your Love");
     $("#recipientName").textContent = recipient;
     $("#senderName").textContent = sender;
-    $("#entryRecipient").textContent = config.recipientName || "my favorite person";
-    $("#entrySender").textContent = config.senderName || "someone who loves you";
+    $("#entryRecipient").textContent = recipient;
+    $("#entrySender").textContent = sender;
     document.title = `${config.projectName || "Our Little Universe"} · ${config.recipientName || "A little love note"}`;
   }
 
@@ -520,13 +588,39 @@
         config.gallery.splice(index, 1); renderGalleryEditor(); renderGallery(); saveCustomization();
       });
       heading.append(remove); card.append(heading);
-      [["Image URL or local path", "image", false], ["Caption", "caption", false], ["Date", "date", false], ["Story or note", "note", true]].forEach(([title, field, multiline]) => {
+      const thumbnail = make("div", "photo-editor-thumbnail");
+      const showThumbnail = () => {
+        thumbnail.replaceChildren();
+        if (!item.image) { thumbnail.append(make("span", "photo-thumbnail-empty", "Your photo preview will appear here")); return; }
+        const image = make("img"); image.src = item.image; image.alt = item.alt || item.caption || `Photo ${index + 1} preview`;
+        image.onerror = () => { thumbnail.replaceChildren(make("span", "photo-thumbnail-empty", "This photo couldn’t be previewed")); };
+        thumbnail.append(image);
+      };
+      showThumbnail(); card.append(thumbnail);
+      [["Caption", "caption", false], ["Date", "date", false], ["Story or note", "note", true]].forEach(([title, field, multiline]) => {
         const control = editorField(title, item[field], field, multiline);
         control.input.addEventListener("input", () => {
           item[field] = control.input.value; renderGallery(); saveCustomization();
         });
         card.append(control.label);
       });
+      const uploadLabel = make("label", "photo-upload-picker", "Choose Photo");
+      const uploadInput = make("input"); uploadInput.type = "file"; uploadInput.accept = "image/*";
+      const uploadStatus = make("p", "photo-upload-status"); uploadStatus.setAttribute("role", "status");
+      if (item.image) uploadStatus.textContent = /^data:image\//i.test(item.image) ? "Photo ready to be included with your letter." : "Photo link added.";
+      uploadInput.addEventListener("change", async () => {
+        const file = uploadInput.files?.[0]; if (!file) return;
+        uploadStatus.textContent = "Getting your photo ready…";
+        try {
+          item.image = await compressPhoto(file);
+          item.alt = item.alt || file.name.replace(/\.[^.]+$/, "");
+          showThumbnail(); renderGallery(); saveCustomization(); updateAssetPathHint();
+          uploadStatus.textContent = "Your photo is ready and added to the letter.";
+        } catch {
+          uploadStatus.textContent = "We couldn’t add that photo. Please try another image.";
+        }
+      });
+      uploadLabel.append(uploadInput); card.append(uploadLabel, uploadStatus);
       list.append(card);
     });
     if (!safeArray(config.gallery).length) list.append(make("p", "editor-empty", "No gallery items yet. Add a photo entry to begin."));
@@ -557,16 +651,18 @@
   function setupCustomization() {
     const dialog = $("#customizeDialog");
     $("#customizeForm").addEventListener("submit", event => event.preventDefault());
-    $("#editRecipient").value = config.recipientName || "";
-    $("#editSender").value = config.senderName || "";
+    $("#editRecipient").value = displayName(config.recipientName, "My Dearest");
+    $("#editSender").value = displayName(config.senderName, "Your Love");
     const start = String(config.relationshipStartDate || "");
     $("#editStartDate").value = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(start) ? start.slice(0, 16) : start ? `${start.slice(0, 10)}T00:00` : "";
     $("#editLetter").value = safeArray(config.loveLetter).join("\n\n");
     $("#editMusic").value = config.musicFile || "";
     $("#editVoice").value = config.voiceNoteFile || "";
     renderGalleryEditor(); renderOpenWhenEditor();
+    updateAssetPathHint();
 
     $("#customizeOpen").addEventListener("click", () => { dialog.showModal(); $("#editRecipient").focus(); });
+    $("#welcomeCustomizeOpen").addEventListener("click", () => { dialog.showModal(); $("#editRecipient").focus(); });
     $("#customizeClose").addEventListener("click", () => dialog.close());
     dialog.addEventListener("click", event => {
       if (event.target !== dialog) return;
@@ -582,8 +678,8 @@
     bind("#editLetter", value => {
       config.loveLetter = value.split(/\n\s*\n/).map(text => text.trim()).filter(Boolean);
     }, updateLetterPreview);
-    bind("#editMusic", value => { config.musicFile = value.trim(); config.enableMusic = Boolean(config.musicFile); }, syncAudioSettings);
-    bind("#editVoice", value => { config.voiceNoteFile = value.trim(); }, syncAudioSettings);
+    bind("#editMusic", value => { config.musicFile = value.trim(); config.enableMusic = Boolean(config.musicFile); }, () => { syncAudioSettings(); updateAssetPathHint(); });
+    bind("#editVoice", value => { config.voiceNoteFile = value.trim(); }, () => { syncAudioSettings(); updateAssetPathHint(); });
     $("#addGalleryItem").addEventListener("click", () => {
       config.gallery.push({ image: "", caption: "", date: "", note: "", alt: "", tint: "cream" });
       renderGalleryEditor(); renderGallery(); saveCustomization();
@@ -596,6 +692,7 @@
     });
     $("#generateShare").addEventListener("click", generateShareLink);
     $("#copyShareLink").addEventListener("click", copyShareLink);
+    $("#downloadLetterData").addEventListener("click", downloadLetterData);
   }
 
   function showToast(message) { const toast = $("#toast"); toast.textContent = message; toast.classList.add("show"); window.setTimeout(() => toast.classList.remove("show"), 2800); }
@@ -632,7 +729,25 @@
   }
   function updateBackToTop() { $("#backToTop").hidden = !document.body.classList.contains("world-open") || window.scrollY < 500; }
 
-  function init() {
+  async function init() {
+    let fileData = null;
+    try {
+      const response = await fetch("./letter-data.json", { cache: "no-cache" });
+      if (response.ok) {
+        const candidate = await response.json();
+        if (candidate?.version === 1) fileData = candidate;
+      }
+    } catch { /* The JSON file is optional, and file:// previews do not support fetch. */ }
+    if (!importedShare) {
+      if (fileData) {
+        applyCustomizationData(fileData);
+        const savedAt = Date.parse(localCustomization?.updatedAt || "");
+        const publishedAt = Date.parse(fileData.updatedAt || "");
+        if (localCustomization && savedAt && publishedAt && savedAt > publishedAt) applyCustomizationData(localCustomization);
+      } else if (hasLocalCustomization) applyCustomizationData(localCustomization);
+    }
+    config.recipientName = displayName(config.recipientName, "My Dearest");
+    config.senderName = displayName(config.senderName, "Your Love");
     setTheme(config.theme || "lavender-dream"); personalize(); renderMemories(); renderGallery(); renderLoveNotes(); renderOpenWhen(); renderStars(); renderCounter();
     setupCustomization();
     $("#openWorld").addEventListener("click", openWorld);

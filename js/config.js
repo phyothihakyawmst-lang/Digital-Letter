@@ -5,8 +5,8 @@
  */
 window.CONFIG = {
   projectName: "Our Little Universe",
-  recipientName: "Her Name",
-  senderName: "Your Name",
+  recipientName: "My Dearest",
+  senderName: "Your Love",
   nickname: "My Love",
   heroImage: "", // Optional local image path, e.g. "assets/images/first-photo.jpg".
   locale: "en",
@@ -39,23 +39,22 @@ window.CONFIG = {
     typewriter: "fonts/UniMyanmarAyarTypewriter.ttf"
   },
   memories: [
-    // Replace these clearly marked sample stories with your real memories.
-    { title: "Sample memory 1 · edit me", date: "Add a date", category: "Firsts", image: "", alt: "Add a photo from the day you first met", location: "", quote: "Add a little quote", description: "This is editable sample content. Replace it with the story of the day you first met.", tint: "lavender" },
-    { title: "Sample memory 2 · edit me", date: "Add a date", category: "Firsts", image: "", alt: "Add a photo from your first conversation", location: "", quote: "Add a little quote", description: "This is editable sample content. Replace it with the story of your first conversation.", tint: "sage" },
-    { title: "Sample memory 3 · edit me", date: "Add a date", category: "Funny", image: "", alt: "Add a photo from a moment that made you smile", location: "", quote: "Add a little quote", description: "This is editable sample content. Replace it with a silly moment that still makes you laugh.", tint: "rose" },
-    { title: "Sample memory 4 · edit me", date: "Add a date", category: "Dates", image: "", alt: "Add a photo from a favorite day together", location: "", quote: "Add a little quote", description: "This is editable sample content. Replace it with the story of your favorite day together.", tint: "cream" },
-    { title: "Sample memory 5 · edit me", date: "Add a date", category: "Special", image: "", alt: "Add a photo from a special moment", location: "", quote: "Add a little quote", description: "This is editable sample content. Replace it with a moment when you realized how special this person is to you.", tint: "lavender" },
-    { title: "Sample memory 6 · edit me", date: "Add a date", category: "Funny", image: "", alt: "Add a photo from a funny moment", location: "", quote: "Add a little quote", description: "This is editable sample content. Replace it with another moment that makes you both smile.", tint: "sage" },
-    { title: "Sample memory 7 · edit me", date: "Add a date", category: "Special", image: "", alt: "Add a recent favorite memory photo", location: "", quote: "Add a little quote", description: "This is editable sample content. Replace it with your most recent favorite memory.", tint: "rose" }
+    { title: "The day our paths crossed", date: "A beautiful beginning", category: "Firsts", image: "", alt: "A favorite photo from the day we met", location: "", quote: "Somehow, the world felt a little brighter.", description: "The start of a story I’m so glad we get to write together.", tint: "lavender" },
+    { title: "Our first long conversation", date: "One lovely afternoon", category: "Firsts", image: "", alt: "A photo from a favorite conversation", location: "", quote: "I could have listened to you all day.", description: "One conversation turned into many, and every one felt like a little gift.", tint: "sage" },
+    { title: "Laughing until it hurt", date: "A day that still makes me smile", category: "Funny", image: "", alt: "A photo from a moment that made us laugh", location: "", quote: "We really do make our own kind of fun.", description: "The kind of laughter that makes an ordinary day unforgettable.", tint: "rose" },
+    { title: "A date made of little things", date: "Just us, just right", category: "Dates", image: "", alt: "A photo from a favorite day together", location: "", quote: "My favorite place is wherever you are.", description: "Good food, wandering together, and nowhere else we needed to be.", tint: "cream" },
+    { title: "An ordinary day with you", date: "A quiet favorite", category: "Special", image: "", alt: "A photo from a peaceful day together", location: "", quote: "The little moments are the big ones.", description: "Nothing extraordinary happened, and somehow it became one of my favorite days.", tint: "lavender" },
+    { title: "A little adventure", date: "Somewhere new together", category: "Funny", image: "", alt: "A photo from a small adventure", location: "", quote: "Let’s get a little lost again sometime.", description: "Every new place feels warmer when I get to explore it with you.", tint: "sage" },
+    { title: "Still choosing you", date: "Today and all the days ahead", category: "Special", image: "", alt: "A recent favorite photo of us", location: "", quote: "My favorite story is the one we’re still making.", description: "Here’s to all the tiny moments and beautiful chapters still to come.", tint: "rose" }
   ],
   gallery: [
-    // Add local images like "assets/images/first-photo.jpg". Empty paths render a graceful placeholder.
-    { image: "", alt: "Example memory photo one", caption: "Add a caption", date: "Add a date", note: "Add a little note", tint: "lavender" },
-    { image: "", alt: "Example memory photo two", caption: "Add a caption", date: "Add a date", note: "Add a little note", tint: "sage" },
-    { image: "", alt: "Example memory photo three", caption: "Add a caption", date: "Add a date", note: "Add a little note", tint: "rose" },
-    { image: "", alt: "Example memory photo four", caption: "Add a caption", date: "Add a date", note: "Add a little note", tint: "cream" },
-    { image: "", alt: "Example memory photo five", caption: "Add a caption", date: "Add a date", note: "Add a little note", tint: "sage" },
-    { image: "", alt: "Example memory photo six", caption: "Add a caption", date: "Add a date", note: "Add a little note", tint: "lavender" }
+    // Site-published images can use paths like "assets/images/first-photo.jpg".
+    { image: "", alt: "A favorite photo from the day we met", caption: "The first hello", date: "A beautiful beginning", note: "The start of my favorite story.", tint: "lavender" },
+    { image: "", alt: "A favorite afternoon together", caption: "A slow afternoon", date: "One lovely day", note: "Nothing on the schedule but time with you.", tint: "sage" },
+    { image: "", alt: "A moment that made us laugh", caption: "Our kind of silly", date: "A day full of laughter", note: "Still smiling when I think about it.", tint: "rose" },
+    { image: "", alt: "A favorite date together", caption: "Just the two of us", date: "A little date", note: "Good food and my favorite company.", tint: "cream" },
+    { image: "", alt: "A peaceful moment together", caption: "The quiet moments", date: "A simple favorite", note: "Ordinary days feel lovely beside you.", tint: "sage" },
+    { image: "", alt: "A recent favorite memory together", caption: "More to come", date: "Our next chapter", note: "I can’t wait for all the memories ahead.", tint: "lavender" }
   ],
   loveNotes: [
     "မင်းရဲ့အပြုံးလေးက သာမန်နေ့ရက်တွေကို အထူးနေ့လေးတွေ ဖြစ်စေတယ်။",
